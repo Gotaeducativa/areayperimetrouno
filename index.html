@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Perímetro y área — Figuras planas</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a33;
+      --card2:#0f244a;
+      --text:#eaf2ff;
+      --muted:#b9c7e6;
+      --good:#47d18c;
+      --bad:#ff5c7a;
+      --warn:#ffd166;
+      --accent:#7c5cff;
+      --accent2:#2ee9ff;
+      --shadow: 0 14px 40px rgba(0,0,0,.35);
+      --radius: 22px;
+      --focus: 0 0 0 3px rgba(46,233,255,.35), 0 0 0 6px rgba(124,92,255,.18);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 15% 10%, rgba(124,92,255,.28), transparent 60%),
+        radial-gradient(900px 700px at 85% 20%, rgba(46,233,255,.18), transparent 55%),
+        radial-gradient(900px 700px at 55% 95%, rgba(71,209,140,.10), transparent 60%),
+        linear-gradient(180deg, #070b16 0%, #0b1220 100%);
+      min-height:100vh;
+    }
+
+    .wrap{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
+
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      margin:10px 0 14px;
+    }
+
+    .title{display:flex; gap:12px; align-items:center;}
+
+    .badge{
+      width:46px; height:46px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,92,255,.9), rgba(46,233,255,.75));
+      box-shadow: var(--shadow);
+      display:grid; place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .badge:before{
+      content:"";
+      position:absolute; inset:-20px;
+      background: conic-gradient(from 210deg, rgba(255,255,255,.0), rgba(255,255,255,.18), rgba(255,255,255,0));
+      animation: spin 3.8s linear infinite;
+    }
+
+    .badge span{position:relative;font-weight:900;font-family:var(--mono);letter-spacing:.5px;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    h1{font-size:22px;margin:0;line-height:1.15}
+    .sub{color:var(--muted);font-size:13.5px;margin:4px 0 0;max-width:620px}
+
+    .toolbar{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      background: rgba(15,26,51,.55);
+      border:1px solid rgba(124,92,255,.25);
+      border-radius: 18px;
+      padding:10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.25);
+    }
+
+    .pill{
+      display:flex; flex-direction:column; gap:2px;
+      padding:8px 10px;
+      border-radius: 14px;
+      background: rgba(15,36,74,.55);
+      border: 1px solid rgba(255,255,255,.08);
+      min-width:140px;
+    }
+
+    .pill b{font-size:12px;color:var(--muted);font-weight:700}
+    .pill span{font-size:14px;font-weight:800}
+
+    .row{display:grid;grid-template-columns: 1.1fr .9fr; gap:16px; align-items:stretch; margin-top:14px}
+    @media (max-width: 920px){.row{grid-template-columns:1fr}}
+
+    .card{
+      background: linear-gradient(180deg, rgba(15,26,51,.85), rgba(15,26,51,.62));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .card-head{
+      padding:14px 14px 12px;
+      background: linear-gradient(90deg, rgba(124,92,255,.25), rgba(46,233,255,.10));
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(11,18,32,.55);
+      border: 1px solid rgba(255,255,255,.10);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .chip strong{color:var(--text)}
+    .content{padding:14px}
+
+    .figure{
+      background: linear-gradient(180deg, rgba(15,36,74,.55), rgba(15,26,51,.25));
+      border:1px solid rgba(46,233,255,.16);
+      border-radius: 18px;
+      padding: 10px;
+      position:relative;
+      min-height: 320px;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+
+    .gridDots{
+      position:absolute; inset:0;
+      background-image: radial-gradient(rgba(185,199,230,.18) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity:.55;
+      pointer-events:none;
+      mask-image: radial-gradient(circle at 40% 20%, #000 0%, transparent 62%);
+    }
+
+    .svgWrap{width:min(520px, 95%);}
+
+    .task{display:grid;gap:12px;}
+
+    .prompt{
+      display:flex; align-items:flex-start; gap:10px;
+      padding:12px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,36,74,.45);
+    }
+
+    .prompt .dot{
+      width:14px; height:14px; border-radius: 6px;
+      background: linear-gradient(135deg, rgba(71,209,140,.9), rgba(46,233,255,.75));
+      margin-top:3px;
+      flex:0 0 auto;
+    }
+
+    .prompt p{margin:0;color:var(--text);line-height:1.35;font-size:14px}
+
+    .two{display:grid;grid-template-columns: 1fr 1fr;gap:12px;}
+    @media (max-width: 520px){.two{grid-template-columns:1fr}}
+
+    label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:0 0 6px}
+
+    .field{
+      background: rgba(11,18,32,.55);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .inrow{display:flex; gap:10px; align-items:center}
+
+    input[type="text"], input[type="number"]{
+      width:100%;
+      padding:12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(15,26,51,.35);
+      color: var(--text);
+      font-size: 16px;
+      outline:none;
+    }
+
+    input:focus{box-shadow: var(--focus); border-color: rgba(46,233,255,.45)}
+
+    .unit{
+      font-family: var(--mono);
+      color: var(--muted);
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(15,36,74,.35);
+      white-space: nowrap;
+    }
+
+    .btns{display:flex; gap:10px; flex-wrap:wrap}
+
+    button{
+      border:0;
+      color: var(--text);
+      font-weight: 900;
+      letter-spacing: .2px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      cursor:pointer;
+      background: rgba(15,36,74,.55);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 10px 22px rgba(0,0,0,.20);
+      transition: transform .06s ease, filter .2s ease, background .2s ease;
+    }
+
+    button:hover{filter:brightness(1.05)}
+    button:active{transform: translateY(1px)}
+    button:focus{outline:none; box-shadow: var(--focus)}
+    button:disabled{cursor:not-allowed; filter:saturate(.8) brightness(.9)}
+
+    .primary{background: linear-gradient(135deg, rgba(124,92,255,.92), rgba(46,233,255,.78));border-color: rgba(255,255,255,.10);}
+    .ghost{background: rgba(11,18,32,.35);}
+    .danger{background: rgba(255,92,122,.14);border-color: rgba(255,92,122,.25);}
+    .ok{background: rgba(71,209,140,.14);border-color: rgba(71,209,140,.25);}
+
+    .panel{
+      padding:12px;
+      border-radius: 18px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(11,18,32,.35);
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+
+    .feedback{
+      display:flex; gap:10px; align-items:flex-start;
+      padding: 12px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(15,26,51,.35);
+      min-height: 54px;
+    }
+
+    .emoji{
+      width:32px; height:32px;
+      border-radius: 12px;
+      display:grid; place-items:center;
+      font-size: 18px;
+      background: rgba(11,18,32,.45);
+      border: 1px solid rgba(255,255,255,.12);
+      flex:0 0 auto;
+    }
+
+    .feedback b{color:var(--text)}
+    .feedback p{margin:0;color:var(--muted)}
+
+    .rightCol .content{display:grid; gap:12px}
+
+    .mini{display:grid;grid-template-columns: 1fr 1fr;gap:10px;}
+
+    .mini .box{
+      border-radius: 18px;
+      padding: 12px;
+      background: rgba(15,36,74,.38);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .box h3{margin:0 0 6px; font-size:13px; color:var(--muted)}
+    .box div{font-size:14px; font-weight:900}
+
+    .toggle{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border-radius: 18px;
+      padding: 12px;
+      background: rgba(15,36,74,.28);
+      border:1px solid rgba(255,255,255,.10);
+    }
+
+    .switch{
+      width:52px; height:30px;
+      border-radius: 999px;
+      background: rgba(11,18,32,.55);
+      border: 1px solid rgba(255,255,255,.12);
+      position:relative;
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+
+    .knob{
+      position:absolute; top:3px; left:3px;
+      width:24px; height:24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(124,92,255,.9), rgba(46,233,255,.7));
+      transition: left .18s ease;
+    }
+
+    .switch.on .knob{left:25px}
+
+    .kbd{
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(11,18,32,.35);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footerHint{color:var(--muted); font-size:12.5px; margin-top:10px}
+
+    .svgLabel{font-family: var(--mono); font-weight: 800; fill: rgba(234,242,255,.95)}
+    .svgSmall{font-family: var(--mono); font-weight: 800; fill: rgba(185,199,230,.9)}
+    .svgBaseLabel{font-family: var(--mono); font-weight: 900; fill: rgba(124,92,255,.98)}
+    .svgHeightLabel{font-family: var(--mono); font-weight: 900; fill: rgba(255,209,102,.98)}
+    .svgSideLabel{font-family: var(--mono); font-weight: 900; fill: rgba(46,233,255,.98)}
+    .svgRectBaseLabel{font-family: var(--mono); font-weight: 900; fill: rgba(124,92,255,.98)}
+    .svgRectHeightLabel{font-family: var(--mono); font-weight: 900; fill: rgba(46,233,255,.98)}
+    .svgSquareSideLabel{font-family: var(--mono); font-weight: 900; fill: rgba(124,92,255,.98)}
+    .svgTriEqualLabel{font-family: var(--mono); font-weight: 900; fill: rgba(71,209,140,.98)}
+
+    @media (prefers-reduced-motion: reduce){
+      .badge:before{animation:none}
+      button{transition:none}
+      .knob{transition:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="badge" aria-hidden="true"><span>π</span></div>
+        <div>
+          <h1>GOTA EDUCATIVA · Perímetro y área</h1>
+          <div class="sub">Practica con <b>rectángulos</b>, <b>cuadrados</b>, <b>triángulos</b> y <b>círculos</b>.. Mira la figura, escribe tus cálculos y comprueba tu respuesta. Diseñado para ser claro, predecible y visual.</div>
+        </div>
+      </div>
+      <div class="toolbar" role="group" aria-label="Marcadores">
+        <div class="pill"><b>Actividad</b><span id="kAct">1/48</span></div>
+        <div class="pill"><b>Puntos</b><span id="kPts">0</span></div>
+        <div class="pill"><b>Racha</b><span id="kStreak">0</span></div>
+      </div>
+    </header>
+
+    <div class="row">
+      <section class="card" aria-label="Actividad">
+        <div class="card-head">
+          <div class="chip">Figura: <strong id="figName">Rectángulo</strong></div>
+          <div class="chip">Nivel: <strong id="levelName">1</strong></div>
+          <div class="chip">Unidades: <strong id="unitName">cm</strong></div>
+        </div>
+        <div class="content">
+          <div class="figure" aria-label="Figura con medidas">
+            <div class="gridDots" aria-hidden="true"></div>
+            <div class="svgWrap" id="svgHost"></div>
+          </div>
+
+          <div class="task" style="margin-top:14px">
+            <div class="prompt">
+              <div class="dot" aria-hidden="true"></div>
+              <p id="taskText">Calcula el <b>perímetro</b> (P) y el <b>área</b> (A) usando las medidas de la figura.</p>
+            </div>
+
+            <div class="two">
+              <div class="field">
+                <label for="inP">Perímetro (P)</label>
+                <div class="inrow">
+                  <input id="inP" inputmode="decimal" autocomplete="off" placeholder="Escribe P" />
+                  <span class="unit" id="unitP">cm</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="inA">Área (A)</label>
+                <div class="inrow">
+                  <input id="inA" inputmode="decimal" autocomplete="off" placeholder="Escribe A" />
+                  <span class="unit" id="unitA">cm²</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="btns">
+              <button class="primary" id="btnCheck">Comprobar</button>
+              <button class="ghost" id="btnHint">Ver fórmula</button>
+              <button class="ghost" id="btnSol">Ver solución</button>
+              <button class="ghost" id="btnNext">Siguiente ➜</button>
+              <button class="danger" id="btnReset">Reiniciar</button>
+            </div>
+
+            <div class="feedback" id="feedback" aria-live="polite">
+              <div class="emoji" id="fbEmoji">🧠</div>
+              <div>
+                <b id="fbTitle">Listo para empezar</b>
+                <p id="fbText">Escribe tus respuestas y pulsa <b>Comprobar</b>. Atajo: <span class="kbd">Enter</span> para comprobar.</p>
+              </div>
+            </div>
+
+            <div class="panel" id="panel" style="display:none"></div>
+            <div class="footerHint">Sugerencia: usa <b>coma o punto</b> para decimales. En círculos se aceptan aproximaciones.</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card rightCol" aria-label="Opciones">
+        <div class="card-head">
+          <div class="chip">Modo: <strong id="modeName">Práctica</strong></div>
+          <div class="chip">Precisión círculo: <strong id="precName">2 dec.</strong></div>
+        </div>
+        <div class="content">
+          <div class="toggle" style="margin-top:0px">
+            <div>
+              <b style="display:block">Mostrar fórmulas</b>
+              <span style="color:var(--muted);font-size:13px">Ocultas por defecto. Actívalas si las necesitas.</span>
+            </div>
+            <div class="switch" id="swFormulas" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+          </div>
+
+          <div id="formulaLocked" class="panel" style="margin-top:12px">
+            🔒 <b>Fórmulas ocultas</b><br/>
+            Si necesitas ayuda, activa <b>Mostrar fórmulas</b>.
+          </div>
+
+          <div id="formulaCards" class="mini" aria-label="Ayudas rápidas" style="display:none">
+            <div class="box">
+              <h3>Rectángulo</h3>
+              <div>P = 2·(b+h)<br/>P = b+b+h+h<br/>A = b·h</div>
+            </div>
+            <div class="box">
+              <h3>Cuadrado</h3>
+              <div>P = 4·l<br/>P = l+l+l+l<br/>A = l²<br/>A = l·l</div>
+            </div>
+            <div class="box">
+              <h3>Triángulo</h3>
+              <div>P = a+b+c<br/>A = (base·altura)/2</div>
+            </div>
+            <div class="box">
+              <h3>Círculo</h3>
+              <div>P = 2·π·r<br/>A = π·r²</div>
+            </div>
+          </div>
+
+          <div class="toggle" style="margin-top:12px">
+            <div>
+              <b style="display:block">Modo pasos</b>
+              <span style="color:var(--muted);font-size:13px">Muestra instrucciones más guiadas.</span>
+            </div>
+            <div class="switch" id="swSteps" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+          </div>
+
+          <div class="toggle">
+            <div>
+              <b style="display:block">Sonido (suave)</b>
+              <span style="color:var(--muted);font-size:13px">Pequeño “ding” al acertar.</span>
+            </div>
+            <div class="switch" id="swSound" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+          </div>
+
+          <div class="toggle">
+            <div>
+              <b style="display:block">Medidas con decimales</b>
+              <span style="color:var(--muted);font-size:13px">Actívalo para más reto.</span>
+            </div>
+            <div class="switch" id="swDec" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+          </div>
+
+          <div class="panel" id="rules" style="margin-top:12px">
+            <b>Cómo se puntúa</b><br/>
+            ✅ Acierto a la primera: <b>+3</b> puntos<br/>
+            ✅ Acierto con 1 error: <b>+2</b> puntos<br/>
+            ✅ Acierto con 2+ errores: <b>+1</b> punto<br/>
+            ❌ Error: no suma (y baja la racha)
+          </div>
+
+          <div class="panel" style="margin-top:12px">
+            <b>Accesos rápidos</b><br/>
+            <span class="kbd">Enter</span> comprobar · <span class="kbd">N</span> siguiente · <span class="kbd">H</span> fórmula · <span class="kbd">S</span> solución
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ---------- Plan (más niveles, dificultad progresiva) ----------
+  // 48 actividades: 12 niveles x 4 figuras. Empieza MUY sencillo y sube poco a poco.
+  const buildPlan = () => {
+    const out = [];
+    const levels = [
+      {lvl:1,  unit:'cm', rect:[2,5, 2,4],   sq:[2,5],   cir:[2,4],  dia:false},
+      {lvl:2,  unit:'cm', rect:[3,7, 2,6],   sq:[3,7],   cir:[2,5],  dia:false},
+      {lvl:3,  unit:'cm', rect:[4,9, 3,7],   sq:[4,9],   cir:[3,6],  dia:true },
+      {lvl:4,  unit:'cm', rect:[6,12,4,9],   sq:[5,12],  cir:[3,7],  dia:true },
+      {lvl:5,  unit:'cm', rect:[8,16,5,12],  sq:[6,16],  cir:[4,8],  dia:true },
+      {lvl:6,  unit:'m',  rect:[2,8, 2,6],   sq:[2,8],   cir:[2,6],  dia:false},
+      {lvl:7,  unit:'m',  rect:[4,12,3,9],   sq:[3,12],  cir:[3,7],  dia:true },
+      {lvl:8,  unit:'m',  rect:[6,18,4,12],  sq:[4,18],  cir:[4,9],  dia:true },
+      {lvl:9,  unit:'cm', rect:[10,25,8,20], sq:[8,25],  cir:[5,12], dia:true },
+      {lvl:10, unit:'cm', rect:[12,30,9,24], sq:[10,30], cir:[6,14], dia:true },
+      {lvl:11, unit:'cm', rect:[15,40,10,30],sq:[12,40], cir:[7,16], dia:true },
+      {lvl:12, unit:'cm', rect:[18,55,12,40],sq:[15,55], cir:[8,18], dia:true },
+    ];
+
+    for (const L of levels){
+      out.push({shape:'rect', level:L.lvl, unit:L.unit, ranges:L});
+      out.push({shape:'sq', level:L.lvl, unit:L.unit, ranges:L});
+      out.push({shape:'tri', level:L.lvl, unit:L.unit, ranges:L});
+      out.push({shape: L.dia ? 'circle_d' : 'circle_r', level:L.lvl, unit:L.unit, ranges:L});
+    }
+    return out;
+  };
+
+  const plan = buildPlan();
+
+  // ---------- State ----------
+  const state = {
+    idx: 0,
+    total: plan.length,
+    points: 0,
+    streak: 0,
+    errorsThis: 0,
+    steps: false,
+    sound: false,
+    decimals: false,      // si está OFF: etiquetas de medidas en enteros
+    showFormulas: false,  // fórmulas ocultas hasta activar
+    precCircle: 2,
+    current: null,
+    done: Array(plan.length).fill(false),
+  };
+
+  // ---------- Helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const rndDec = (a, b) => Math.round((Math.random() * (b - a) + a) * 10) / 10;
+
+  const parseNum = (v) => {
+    if (v == null) return NaN;
+    const s = String(v).trim().replace(',', '.');
+    if (!s) return NaN;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  };
+
+  const fmt = (n, decimals = 2) => {
+    const s = n.toFixed(decimals);
+    return s.replace(/\.00$/, '').replace(/(\.[0-9]*?)0+$/, '$1').replace('.', ',');
+  };
+
+  // Medidas en la figura (SIN COMAS cuando decimales está OFF):
+  // - OFF: enteros puros ("12"), sin coma ni punto.
+  // - ON: usa formato con coma ("12,5")
+  const fmtMeasureWith = (n, placesWhenOn, decimalsOn) => {
+    if (!decimalsOn) return String(Math.round(n));
+    return fmt(n, placesWhenOn);
+  };
+
+  const fmtMeasure = (n, placesWhenOn = 1) => fmtMeasureWith(n, placesWhenOn, state.decimals);
+
+  // ---------- Soft sound ----------
+  let audioCtx = null;
+  const ding = () => {
+    if (!state.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 880;
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.16);
+      o.stop(audioCtx.currentTime + 0.18);
+    } catch (e) {}
+  };
+
+  // ---------- SVG builders ----------
+  const svgBase = (inner) => `
+    <svg viewBox="0 0 520 320" width="100%" height="auto" role="img" aria-label="Figura con medidas">
+      <defs>
+        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L6,3 L0,6" fill="rgba(234,242,255,.9)" />
+        </marker>
+      </defs>
+      ${inner}
+    </svg>
+  `;
+
+  const rectSvg = ({b, h, unit}) => {
+    const B = fmtMeasure(b, 1);
+    const H = fmtMeasure(h, 1);
+    return svgBase(`
+      <rect x="140" y="70" width="240" height="170" rx="18" fill="rgba(124,92,255,.16)" stroke="rgba(46,233,255,.7)" stroke-width="3" filter="url(#glow)" />
+
+      <line x1="140" y1="70" x2="380" y2="70" stroke="rgba(124,92,255,.92)" stroke-width="4" />
+      <line x1="140" y1="240" x2="380" y2="240" stroke="rgba(124,92,255,.92)" stroke-width="4" />
+      <line x1="140" y1="70" x2="140" y2="240" stroke="rgba(46,233,255,.92)" stroke-width="4" />
+      <line x1="380" y1="70" x2="380" y2="240" stroke="rgba(46,233,255,.92)" stroke-width="4" />
+
+      <line x1="140" y1="255" x2="380" y2="255" stroke="rgba(124,92,255,.9)" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+      <text x="260" y="288" text-anchor="middle" class="svgRectBaseLabel">b = ${B} ${unit}</text>
+
+      <line x1="120" y1="70" x2="120" y2="240" stroke="rgba(46,233,255,.9)" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+      <text x="96" y="162" text-anchor="middle" class="svgRectHeightLabel" transform="rotate(-90 96 162)">h = ${H} ${unit}</text>
+
+      <text x="260" y="58" text-anchor="middle" class="svgSmall">Rectángulo</text>
+    `);
+  };
+
+  const sqSvg = ({l, unit}) => {
+    const L = fmtMeasure(l, 1);
+    return svgBase(`
+      <rect x="165" y="55" width="190" height="190" rx="18" fill="rgba(46,233,255,.12)" stroke="rgba(124,92,255,.75)" stroke-width="3" filter="url(#glow)" />
+
+      <line x1="165" y1="55" x2="355" y2="55" stroke="rgba(124,92,255,.92)" stroke-width="4" />
+      <line x1="355" y1="55" x2="355" y2="245" stroke="rgba(124,92,255,.92)" stroke-width="4" />
+      <line x1="355" y1="245" x2="165" y2="245" stroke="rgba(124,92,255,.92)" stroke-width="4" />
+      <line x1="165" y1="245" x2="165" y2="55" stroke="rgba(124,92,255,.92)" stroke-width="4" />
+
+      <line x1="165" y1="265" x2="355" y2="265" stroke="rgba(124,92,255,.9)" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+      <text x="260" y="298" text-anchor="middle" class="svgSquareSideLabel">l = ${L} ${unit}</text>
+
+      <text x="260" y="44" text-anchor="middle" class="svgSmall">Cuadrado</text>
+    `);
+  };
+
+  const triSvg = ({base, h, left, right, unit, type}) => {
+    const B = fmtMeasure(base, 1);
+    const H = fmtMeasure(h, 1);
+    const L = fmtMeasure(left, 1);
+    const R = fmtMeasure(right, 1);
+
+    let p1 = { x: 160, y: 245 };
+    let p2 = { x: 360, y: 245 };
+    let p3 = { x: 260, y: 85 };
+
+    if (type === 'equilátero') {
+      p1 = { x: 170, y: 245 };
+      p2 = { x: 350, y: 245 };
+      p3 = { x: 260, y: 88 };
+    } else if (type === 'isósceles') {
+      p1 = { x: 165, y: 245 };
+      p2 = { x: 355, y: 245 };
+      p3 = { x: 260, y: 82 };
+    } else {
+      p1 = { x: 150, y: 245 };
+      p2 = { x: 360, y: 245 };
+      p3 = { x: 285, y: 92 };
+    }
+
+    const same = (a, b) => Math.abs(a - b) < 0.000001;
+
+    const baseIsEqual = type === 'equilátero' || (type === 'isósceles' && (same(base, left) || same(base, right)));
+    const leftIsEqual = type === 'equilátero' || (type === 'isósceles' && (same(left, base) || same(left, right)));
+    const rightIsEqual = type === 'equilátero' || (type === 'isósceles' && (same(right, base) || same(right, left)));
+
+    let baseStroke, leftStroke, rightStroke;
+
+    if (type === 'escaleno'){
+      // los tres lados con colores distintos
+      baseStroke = 'rgba(124,92,255,.95)';
+      leftStroke = 'rgba(46,233,255,.95)';
+      rightStroke = 'rgba(255,209,102,.95)';
+    } else {
+      baseStroke = baseIsEqual ? 'rgba(71,209,140,.95)' : 'rgba(124,92,255,.95)';
+      leftStroke = leftIsEqual ? 'rgba(71,209,140,.95)' : 'rgba(46,233,255,.95)';
+      rightStroke = rightIsEqual ? 'rgba(71,209,140,.95)' : 'rgba(46,233,255,.95)';
+    }
+
+    let baseClass, leftClass, rightClass;
+
+    if (type === 'escaleno'){
+      baseClass = 'svgBaseLabel';
+      leftClass = 'svgSideLabel';
+      rightClass = 'svgHeightLabel';
+    } else {
+      baseClass = baseIsEqual ? 'svgTriEqualLabel' : 'svgBaseLabel';
+      leftClass = leftIsEqual ? 'svgTriEqualLabel' : 'svgSideLabel';
+      rightClass = rightIsEqual ? 'svgTriEqualLabel' : 'svgSideLabel';
+    }
+
+    const points = `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`;
+    const apexX = p3.x;
+
+    const leftMidX = (p1.x + p3.x) / 2 - 28;
+    const leftMidY = (p1.y + p3.y) / 2 - 6;
+    const rightMidX = (p2.x + p3.x) / 2 + 28;
+    const rightMidY = (p2.y + p3.y) / 2 - 6;
+
+    const leftAngle = Math.atan2(p3.y - p1.y, p3.x - p1.x) * 180 / Math.PI;
+    const rightAngle = Math.atan2(p3.y - p2.y, p3.x - p2.x) * 180 / Math.PI;
+
+    const svg = `
+      <polygon points="${points}" fill="rgba(124,92,255,.10)" stroke="rgba(255,255,255,.14)" stroke-width="2" filter="url(#glow)" />
+
+      <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${baseStroke}" stroke-width="4.5" stroke-linecap="round" />
+      <line x1="${p1.x}" y1="${p1.y}" x2="${p3.x}" y2="${p3.y}" stroke="${leftStroke}" stroke-width="4.5" stroke-linecap="round" />
+      <line x1="${p2.x}" y1="${p2.y}" x2="${p3.x}" y2="${p3.y}" stroke="${rightStroke}" stroke-width="4.5" stroke-linecap="round" />
+
+      <line x1="160" y1="265" x2="360" y2="265" stroke="${baseStroke}" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+      <text x="260" y="296" text-anchor="middle" class="${baseClass}">base = ${B} ${unit}</text>
+
+      <line x1="${apexX}" y1="245" x2="${apexX}" y2="92" stroke="rgba(255,209,102,.98)" stroke-width="3" stroke-dasharray="7 5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+      <text x="260" y="316" text-anchor="middle" class="svgHeightLabel">altura = ${H} ${unit}</text>
+
+      <text x="${leftMidX}" y="${leftMidY}" text-anchor="middle" class="${leftClass}" transform="rotate(${leftAngle} ${leftMidX} ${leftMidY})">lado a = ${L} ${unit}</text>
+      <text x="${rightMidX}" y="${rightMidY}" text-anchor="middle" class="${rightClass}" transform="rotate(${rightAngle} ${rightMidX} ${rightMidY})">lado c = ${R} ${unit}</text>
+
+      <text x="260" y="60" text-anchor="middle" class="svgSmall">Triángulo (${type})</text>
+    `;
+
+    return svgBase(svg);
+  };
+
+  const circleSvg = ({r, showDiameter, unit}) => {
+    // En el dibujo: sin decimales si el switch está OFF
+    const R = fmtMeasure(r, 2);
+    const D = fmtMeasure(2*r, 2);
+
+    const line = showDiameter
+      ? `<line x1="150" y1="160" x2="370" y2="160" stroke="rgba(234,242,255,.75)" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+         <text x="260" y="194" text-anchor="middle" class="svgLabel">d = ${D} ${unit}</text>`
+      : `<line x1="260" y1="160" x2="370" y2="160" stroke="rgba(234,242,255,.75)" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+         <text x="318" y="146" text-anchor="middle" class="svgLabel">r = ${R} ${unit}</text>`;
+
+    return svgBase(`
+      <circle cx="260" cy="160" r="110" fill="rgba(71,209,140,.10)" stroke="rgba(255,209,102,.85)" stroke-width="3" filter="url(#glow)" />
+      ${line}
+      <circle cx="260" cy="160" r="4" fill="rgba(234,242,255,.9)" />
+      <text x="260" y="44" text-anchor="middle" class="svgSmall">Círculo</text>
+      <text x="260" y="285" text-anchor="middle" class="svgSmall">Usa π ≈ 3.14 (o 3.1416)</text>
+    `);
+  };
+
+  // ---------- Problem generator ----------
+  const makeProblem = () => {
+    const p = plan[state.idx];
+    const unit = p.unit;
+    const useDec = state.decimals;
+
+    if (p.shape === 'rect') {
+      const [bMin, bMax, hMin, hMax] = p.ranges.rect;
+      const b = useDec ? rndDec(bMin, bMax) : rnd(bMin, bMax);
+      const h = useDec ? rndDec(hMin, hMax) : rnd(hMin, hMax);
+      const P = 2 * (b + h);
+      const A = b * h;
+      return {
+        kind: 'Rectángulo',
+        unit,
+        data: { b, h },
+        P,
+        A,
+        svg: rectSvg({ b, h, unit }),
+        hint: 'Rectángulo → P = 2·(b + h) o P = b + b + h + h. Área: A = b·h.',
+        stepsText: '1) Suma b + h. 2) Multiplica por 2 para P. 3) Multiplica b · h para A.',
+        circle: false,
+        triangle: false,
+      };
+    }
+
+    if (p.shape === 'sq') {
+      const [lMin, lMax] = p.ranges.sq;
+      const l = useDec ? rndDec(lMin, lMax) : rnd(lMin, lMax);
+      const P = 4 * l;
+      const A = l * l;
+      return {
+        kind: 'Cuadrado',
+        unit,
+        data: { l },
+        P,
+        A,
+        svg: sqSvg({ l, unit }),
+        hint: 'Cuadrado → P = 4·l o P = l+l+l+l. Área: A = l² o A = l·l.',
+        stepsText: '1) Multiplica 4 · l para P. 2) Multiplica l · l para A.',
+        circle: false,
+        triangle: false,
+      };
+    }
+
+    if (p.shape === 'tri') {
+      const [bMin, bMax, hMin, hMax] = p.ranges.rect;
+      const base = useDec ? rndDec(bMin, bMax) : rnd(bMin, bMax);
+      const h = useDec ? rndDec(hMin, hMax) : rnd(hMin, hMax);
+
+      const types = ['equilátero', 'isósceles', 'escaleno'];
+      const type = types[rnd(0, 2)];
+
+      const same = (a, b) => Math.abs(a - b) < 0.000001;
+      let left;
+      let right;
+
+      if (type === 'equilátero') {
+        left = base;
+        right = base;
+      } else if (type === 'isósceles') {
+        // exactamente dos lados iguales y uno distinto
+        const equalPair = rnd(0, 2); // 0: left=base, 1: right=base, 2: left=right
+        let odd = useDec ? rndDec(bMin, bMax) : rnd(bMin, bMax);
+        while (same(odd, base)) {
+          odd = useDec ? rndDec(bMin, bMax) : rnd(bMin, bMax);
+        }
+
+        if (equalPair === 0) {
+          left = base;
+          right = odd;
+        } else if (equalPair === 1) {
+          left = odd;
+          right = base;
+        } else {
+          left = odd;
+          right = odd;
+        }
+      } else {
+        // escaleno: los tres lados deben ser distintos
+        left = useDec ? rndDec(bMin, bMax) : rnd(bMin, bMax);
+        while (same(left, base)) {
+          left = useDec ? rndDec(bMin, bMax) : rnd(bMin, bMax);
+        }
+
+        right = useDec ? rndDec(bMin, bMax) : rnd(bMin, bMax);
+        while (same(right, base) || same(right, left)) {
+          right = useDec ? rndDec(bMin, bMax) : rnd(bMin, bMax);
+        }
+      }
+
+      const P = left + base + right;
+      const A = (base * h) / 2;
+
+      return {
+        kind: 'Triángulo',
+        triType: type,
+        unit,
+        data: { base, h, left, right },
+        P,
+        A,
+        svg: triSvg({ base, h, left, right, unit, type }),
+        hint: `Triángulo (${type}) → P = a + base + c y A = (base · altura) / 2.`,
+        stepsText: '1) Suma los tres lados para P. 2) Multiplica base · altura. 3) Divide entre 2 para A.',
+        circle: false,
+        triangle: true,
+      };
+    }
+
+    const [rMin, rMax] = p.ranges.cir;
+    const r = useDec ? rndDec(rMin, rMax) : rnd(rMin, rMax);
+    const showDiameter = p.shape === 'circle_d';
+    const P = 2 * Math.PI * r;
+    const A = Math.PI * r * r;
+
+    return {
+      kind: 'Círculo',
+      unit,
+      data: { r, showDiameter },
+      P,
+      A,
+      svg: circleSvg({ r, showDiameter, unit }),
+      hint: 'Círculo → P = 2·π·r y A = π·r².',
+      stepsText: showDiameter
+        ? '1) Si tienes el diámetro, recuerda: r = d/2. 2) Calcula P = 2·π·r. 3) Calcula A = π·r².'
+        : '1) Usa el radio r. 2) Calcula P = 2·π·r. 3) Calcula A = π·r².',
+      circle: true,
+      triangle: false,
+    };
+  };
+
+  // ---------- UI helpers ----------
+  const setSwitch = (el, on) => {
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-checked', String(on));
+  };
+
+  const setFeedback = (type, title, text) => {
+    const emoji = $('fbEmoji');
+    const card = $('feedback');
+    $('fbTitle').textContent = title;
+    $('fbText').innerHTML = text;
+
+    card.classList.remove('ok', 'danger');
+    if (type === 'ok'){
+      emoji.textContent = '✅';
+      card.classList.add('ok');
+    } else if (type === 'bad'){
+      emoji.textContent = '🔎';
+      card.classList.add('danger');
+    } else if (type === 'info'){
+      emoji.textContent = '🧠';
+    } else {
+      emoji.textContent = '✨';
+    }
+  };
+
+  const clearPanel = () => {
+    $('panel').style.display = 'none';
+    $('panel').textContent = '';
+  };
+
+  const showPanel = (html) => {
+    $('panel').style.display = 'block';
+    $('panel').innerHTML = html;
+  };
+
+  const setHeader = () => {
+    $('kAct').textContent = `${state.idx+1}/${state.total}`;
+    $('kPts').textContent = String(state.points);
+    $('kStreak').textContent = String(state.streak);
+
+    const p = plan[state.idx];
+    $('levelName').textContent = String(p.level);
+    $('unitName').textContent = p.unit;
+    $('unitP').textContent = p.unit;
+    $('unitA').textContent = p.unit + '²';
+    $('precName').textContent = state.precCircle + ' dec.';
+    $('modeName').textContent = state.steps ? 'Guiado' : 'Práctica';
+  };
+
+  const updateFormulaUI = () => {
+    const show = state.showFormulas;
+    $('formulaCards').style.display = show ? '' : 'none';
+    $('formulaLocked').style.display = show ? 'none' : '';
+
+    const btnHint = $('btnHint');
+    btnHint.disabled = !show;
+    btnHint.style.opacity = show ? '1' : '.55';
+    btnHint.title = show ? '' : 'Activa “Mostrar fórmulas” para verlas.';
+  };
+
+  const updateTaskText = () => {
+    const baseTask = `Calcula el <b>perímetro</b> (P) y el <b>área</b> (A) usando las medidas de la figura.`;
+    const extra = state.current?.circle
+      ? ` En círculos puedes dar una <b>aproximación</b> (redondeo).`
+      : state.current?.triangle
+        ? ` En triángulos usa los <b>tres lados</b> para el perímetro y <b>base × altura ÷ 2</b> para el área.`
+        : ``;
+
+    $('taskText').innerHTML = state.steps
+      ? `${baseTask}${extra} <br/><span style="color:var(--muted)">${state.current.stepsText}</span>`
+      : `${baseTask}${extra}`;
+  };
+
+  const loadActivity = () => {
+    state.errorsThis = 0;
+
+    state.current = makeProblem();
+    $('figName').textContent = state.current.kind;
+    $('svgHost').innerHTML = state.current.svg;
+
+    $('inP').value = '';
+    $('inA').value = '';
+    $('inP').focus();
+
+    clearPanel();
+    setHeader();
+    updateFormulaUI();
+    updateTaskText();
+
+    setFeedback('info', 'Nueva actividad', 'Escribe tus respuestas y pulsa <b>Comprobar</b>.');
+  };
+
+  // ---------- Checking logic ----------
+  const isClose = (a, b, tol) => Math.abs(a - b) <= tol;
+
+  const check = () => {
+    const pIn = parseNum($('inP').value);
+    const aIn = parseNum($('inA').value);
+
+    if (!Number.isFinite(pIn) || !Number.isFinite(aIn)){
+      setFeedback('bad', 'Falta algo', 'Escribe <b>dos números</b>: uno para P y otro para A.');
+      return;
+    }
+
+    const prob = state.current;
+
+    // Tolerancias: exacto en rect/sq, más flexible en círculo.
+    const tolP = prob.circle ? Math.max(0.05, (0.5 * Math.pow(10, -state.precCircle)) * Math.max(1, prob.P)) : 0.0001;
+    const tolA = prob.circle ? Math.max(0.05, (1.0 * Math.pow(10, -state.precCircle)) * Math.max(1, prob.A)) : 0.0001;
+
+    const targetP = prob.circle ? Number(prob.P.toFixed(state.precCircle)) : prob.P;
+    const targetA = prob.circle ? Number(prob.A.toFixed(state.precCircle)) : prob.A;
+
+    const okP = isClose(pIn, targetP, tolP);
+    const okA = isClose(aIn, targetA, tolA);
+
+    if (okP && okA){
+      const add = state.errorsThis === 0 ? 3 : (state.errorsThis === 1 ? 2 : 1);
+      state.points += add;
+      state.streak += 1;
+      state.done[state.idx] = true;
+      setHeader();
+      ding();
+      setFeedback('ok', '¡Correcto!', `Has sumado <b>+${add}</b> puntos. Pulsa <b>Siguiente</b> para continuar.`);
+      clearPanel();
+      return;
+    }
+
+    state.errorsThis += 1;
+    state.streak = 0;
+    setHeader();
+
+    const parts = [
+      okP ? '✅ Perímetro correcto' : '❌ Perímetro a revisar',
+      okA ? '✅ Área correcta' : '❌ Área a revisar'
+    ];
+
+    setFeedback('bad', 'Casi…', parts.join(' · ') + '. Prueba otra vez o usa las ayudas.');
+  };
+
+  const showHint = () => {
+    if (!state.showFormulas){
+      setFeedback('bad', 'Fórmulas ocultas', 'Activa <b>Mostrar fórmulas</b> (panel derecho) para ver la fórmula.');
+      return;
+    }
+    showPanel(`<b>Fórmula</b><br/>${state.current.hint}${state.current.kind === 'Rectángulo' ? '<br/><br/><span style="color:var(--muted)">También puedes pensar el perímetro como la suma de todos los lados iguales por colores.</span>' : state.current.kind === 'Cuadrado' ? '<br/><br/><span style="color:var(--muted)">En el cuadrado, los 4 lados son iguales: por eso P = l+l+l+l y A = l·l.</span>' : ''}`);
+    setFeedback('info', 'Fórmula visible', state.current.kind === 'Triángulo' ? 'Mira la fórmula. Si dos lados tienen la misma medida, ahora aparecen con el mismo color.' : 'Mira la fórmula y vuelve a intentarlo.');
+  };
+
+  const showSolution = () => {
+    const prob = state.current;
+    const unit = plan[state.idx].unit;
+
+    const Pshow = prob.circle ? fmt(prob.P, state.precCircle) : fmt(prob.P, 2);
+    const Ashow = prob.circle ? fmt(prob.A, state.precCircle) : fmt(prob.A, 2);
+
+    const details = (() => {
+      if (prob.kind === 'Rectángulo'){
+        const b = fmt(prob.data.b, state.decimals ? 1 : 0);
+        const h = fmt(prob.data.h, state.decimals ? 1 : 0);
+        return `P = 2·(${b}+${h}) = ${b}+${b}+${h}+${h} = <b>${Pshow} ${unit}</b><br/>A = ${b}·${h} = <b>${Ashow} ${unit}²</b>`;
+      }
+      if (prob.kind === 'Cuadrado'){
+        const l = fmt(prob.data.l, state.decimals ? 1 : 0);
+        return `P = 4·${l} = ${l}+${l}+${l}+${l} = <b>${Pshow} ${unit}</b><br/>A = ${l}² = ${l}·${l} = <b>${Ashow} ${unit}²</b>`;
+      }
+      if (prob.kind === 'Triángulo'){
+        const a = fmt(prob.data.left, state.decimals ? 1 : 0);
+        const b = fmt(prob.data.base, state.decimals ? 1 : 0);
+        const c = fmt(prob.data.right, state.decimals ? 1 : 0);
+        const h = fmt(prob.data.h, state.decimals ? 1 : 0);
+        return `P = ${a}+${b}+${c} = <b>${Pshow} ${unit}</b><br/>A = (${b}·${h}) / 2 = <b>${Ashow} ${unit}²</b>`;
+      }
+      const r = fmt(prob.data.r, state.decimals ? 2 : 0);
+      return `P = 2·π·${r} ≈ <b>${Pshow} ${unit}</b><br/>A = π·${r}² ≈ <b>${Ashow} ${unit}²</b>`;
+    })();
+
+    showPanel(`<b>Solución</b><br/>${details}`);
+    setFeedback('info', 'Solución visible', 'Si quieres, copia los resultados y pulsa <b>Siguiente</b>.');
+  };
+
+  const next = () => {
+    state.idx = (state.idx + 1) % state.total;
+    loadActivity();
+  };
+
+  const resetAll = () => {
+    state.idx = 0;
+    state.points = 0;
+    state.streak = 0;
+    state.errorsThis = 0;
+    state.done = Array(state.total).fill(false);
+    loadActivity();
+  };
+
+  // ---------- Switch binding (FIXED braces) ----------
+  const bindSwitch = (id, getterSetter, onToggleExtra) => {
+    const el = $(id);
+    const toggle = () => {
+      const now = !getterSetter.get();
+      getterSetter.set(now);
+      setSwitch(el, now);
+      if (onToggleExtra) onToggleExtra(now);
+      setHeader();
+      updateTaskText();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  };
+
+  // ---------- Wire up ----------
+  $('btnCheck').addEventListener('click', check);
+  $('btnHint').addEventListener('click', showHint);
+  $('btnSol').addEventListener('click', showSolution);
+  $('btnNext').addEventListener('click', next);
+  $('btnReset').addEventListener('click', resetAll);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter'){
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input') check();
+    }
+    if (e.key.toLowerCase() === 'n') next();
+    if (e.key.toLowerCase() === 'h') showHint();
+    if (e.key.toLowerCase() === 's') showSolution();
+  });
+
+  bindSwitch('swFormulas', {
+    get: () => state.showFormulas,
+    set: (v) => { state.showFormulas = v; }
+  }, () => updateFormulaUI());
+
+  bindSwitch('swSteps', {
+    get: () => state.steps,
+    set: (v) => { state.steps = v; }
+  });
+
+  bindSwitch('swSound', {
+    get: () => state.sound,
+    set: (v) => { state.sound = v; }
+  });
+
+  bindSwitch('swDec', {
+    get: () => state.decimals,
+    set: (v) => { state.decimals = v; }
+  }, () => loadActivity());
+
+  // init switches visual
+  setSwitch($('swFormulas'), state.showFormulas);
+  setSwitch($('swSteps'), state.steps);
+  setSwitch($('swSound'), state.sound);
+  setSwitch($('swDec'), state.decimals);
+
+  // ---------- Tests (simple console asserts, SIN tocar el estado) ----------
+  const runTests = () => {
+    try {
+      console.groupCollapsed('[Tests] Perímetro y área');
+
+      console.assert(plan.length === 48, 'plan debe tener 48 actividades');
+
+      // fmtMeasureWith sin decimales
+      console.assert(fmtMeasureWith(5.9, 1, false) === '6', 'sin decimales -> entero redondeado');
+      console.assert(fmtMeasureWith(12.0, 1, false) === '12', 'sin decimales -> entero sin coma');
+
+      // fmtMeasureWith con decimales
+      console.assert(fmtMeasureWith(5.9, 1, true) === '5,9', 'con decimales -> coma');
+
+      // Fórmulas ocultas por defecto -> botón fórmula deshabilitado
+      console.assert(state.showFormulas === false, 'showFormulas debe iniciar en false');
+      console.assert($('btnHint').disabled === true, 'btnHint debe estar deshabilitado si fórmulas están ocultas');
+
+      // Tipos de triángulo
+      const triangleSamples = [
+        { type: 'equilátero', base: 6, left: 6, right: 6 },
+        { type: 'isósceles', base: 6, left: 6, right: 4 },
+        { type: 'isósceles', base: 6, left: 4, right: 6 },
+        { type: 'isósceles', base: 6, left: 4, right: 4 },
+        { type: 'escaleno', base: 6, left: 5, right: 7 },
+      ];
+      triangleSamples.forEach((t, i) => {
+        if (t.type === 'equilátero') {
+          console.assert(t.base === t.left && t.base === t.right, `equilátero ${i + 1}: los 3 lados deben ser iguales`);
+        }
+        if (t.type === 'isósceles') {
+          const pairs = Number(t.base === t.left) + Number(t.base === t.right) + Number(t.left === t.right);
+          console.assert(pairs === 1, `isósceles ${i + 1}: debe tener exactamente 2 lados iguales y 1 diferente`);
+        }
+        if (t.type === 'escaleno') {
+          console.assert(t.base !== t.left && t.base !== t.right && t.left !== t.right, `escaleno ${i + 1}: los 3 lados deben ser distintos`);
+        }
+      });
+
+      console.groupEnd();
+    } catch (e) {
+      console.warn('Tests fallaron:', e);
+    }
+  };
+
+  // Start
+  updateFormulaUI();
+  loadActivity();
+  runTests();
+})();
+</script>
+  <footer style="max-width:1100px;margin:30px auto 10px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+    <a href="https://www.instagram.com/gotaeducativa" target="_blank" style="text-decoration:none">
+      <button style="background:linear-gradient(135deg,#ff7a18,#ff3cac);border:0;padding:12px 18px;border-radius:16px;font-weight:900;color:white;cursor:pointer;box-shadow:0 10px 22px rgba(0,0,0,.25)">
+        📸 Instagram @gotaeducativa
+      </button>
+    </a>
+    <a href="https://www.youtube.com/@gotaeducativa" target="_blank" style="text-decoration:none">
+      <button style="background:linear-gradient(135deg,#ff0000,#ff4d4d);border:0;padding:12px 18px;border-radius:16px;font-weight:900;color:white;cursor:pointer;box-shadow:0 10px 22px rgba(0,0,0,.25)">
+        ▶️ YouTube @gotaeducativa
+      </button>
+    </a>
+  </footer>
+</body>
+</html>
